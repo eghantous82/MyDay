@@ -1,0 +1,7 @@
+creation_rules:
+  - path_regex: (SecretTokens\.h|secrets\.json)
+    age: age1y728cazkrsjty6jlldjvv9d89gl5f4jkufnuqdkymahzckcqgg3sw2pt7l
+
+# Configuration for SOPS encryption
+# Replace 'age1REPLACE_WITH_YOUR_PUBLIC_KEY_HERE' with your actual age public key
+# Example: age1uw3xnse4guclnx23y86xmq79e58f5dxcuuf2h7ygeefzcx5c80rs2sth72
