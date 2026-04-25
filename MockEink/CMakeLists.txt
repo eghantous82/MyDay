@@ -2,6 +2,11 @@
 # It's good practice to specify the version you're building against.
 
 cmake_minimum_required(VERSION 3.14)
+
+# Add vcpkg directories to search path for find_package
+list(APPEND CMAKE_PREFIX_PATH "C:/dev/vcpkg/installed/x64-windows")
+list(APPEND CMAKE_MODULE_PATH "C:/dev/vcpkg/installed/x64-windows/share/cmake")
+
 project(EpaperSim LANGUAGES CXX)
 
 include(FetchContent)
@@ -46,3 +51,14 @@ target_include_directories(epaper_sim PRIVATE
     ${CURL_INCLUDE_DIRS}
     ${CMAKE_CURRENT_SOURCE_DIR}/../lib
 )
+
+# Copy vcpkg runtime DLLs
+if(WIN32)
+    # Copy debug DLLs for Debug configuration
+    file(GLOB VCPKG_DEBUG_DLLS "C:/dev/vcpkg/installed/x64-windows/debug/bin/*.dll")
+    add_custom_command(TARGET epaper_sim POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            ${VCPKG_DEBUG_DLLS}
+            $<TARGET_FILE_DIR:epaper_sim>
+    )
+endif()

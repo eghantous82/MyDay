@@ -44,8 +44,7 @@ public:
 private:
 
     void getMarketInfo(std::vector<MarketApi::EquityInfo>& equities);
-    void getMlbInfo(std::vector<MlbApi::TeamStanding>& alStandings,
-    std::vector<MlbApi::TeamStanding>& alEastStandings);
+    void getMlbInfo(std::vector<MlbApi::TeamStanding>& alEastStandings);
     void getNhlInfo(std::map<std::string, std::vector<NhlApi::TeamStanding> >& leagueStandings);
     void getGoogleInfo(std::pair<std::vector<GoogleScriptApi::Task>, std::vector<GoogleScriptApi::StockInfo> >& googleInfo);
     void getGoogleCalendarEvents(std::vector<GoogleScriptApi::Event>& events);

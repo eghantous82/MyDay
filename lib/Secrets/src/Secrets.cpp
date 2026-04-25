@@ -2,12 +2,14 @@
 #include <fstream>
 #include <sstream>
 #ifndef ARDUINO
+#include <iostream>
 Secrets::Secrets(const std::string& secretsFile) {
 	std::ifstream file(secretsFile);
 	std::stringstream buffer;
 	if (file) {
 		buffer << file.rdbuf();
 		std::string json = buffer.str();
+		std::cout << "JSON: " << json << std::endl;
 		deserializeJson(_doc, json);
 	}
 }
@@ -37,4 +39,8 @@ std::string Secrets::getLoggerUrl() {
 
 std::string Secrets::getGoogleCalendarUrl() {
 	return _doc["calendar"].as<std::string>();
+}
+
+std::string Secrets::getMlbStandingsUrl() {
+	return _doc["mlbStandings"].as<std::string>();
 }

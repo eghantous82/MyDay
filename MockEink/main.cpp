@@ -5,6 +5,7 @@
 
 #include "Application/src/Application.h"
 #include "Api/src/GoogleScriptApi.h"
+#include <iostream>
 
 int WIDTH = 800;
 int HEIGHT = 480;
@@ -32,12 +33,13 @@ DisplayArea displayAreas[] = {
 
 int main(int argc, char **argv) {
 
+    std::cout << "Hello" << std::endl;
     // Create an instance of the mock display with the specified dimensions.
     MockEpaperDisplay display(WIDTH, HEIGHT);
 
     MockDataRetriever retriever;
     Secrets secrets("../../../secrets.json");
-
+    std::cout << "URL: " << secrets.getMlbStandingsUrl() << std::endl;
     Application app(retriever, secrets, DISPLAY_AREA_WIDTH, DISPLAY_AREA_HEIGHT);
       std::vector<GoogleScriptApi::StockInfo> stocksToRetrieve;
 
@@ -54,7 +56,7 @@ int main(int argc, char **argv) {
             update = app.shouldUpdateMarket();
             break;
         case 2:
-            update = app.shouldUpdateNhl();
+            update = app.shouldUpdateMlb();
             break;
         case 3:
             update = app.shouldUpdateBlynk();
@@ -67,16 +69,16 @@ int main(int argc, char **argv) {
             display.setCursor(displayAreas[i].x + 5, displayAreas[i].y + 20);
             switch (i) {
             case 0:
-                app.renderGoogleInfo(display);
+                //app.renderGoogleInfo(display);
                 break;
             case 1:
                 //app.renderMarketInfo(display);
                 break;
             case 2:
-                app.renderNhlInfo(display);
+                app.renderMlbInfo(display);
                 break;
             case 3:
-                app.renderBlynkInfo(display);
+                //app.renderBlynkInfo(display);
                 break;
             }
         }

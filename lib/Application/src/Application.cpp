@@ -81,25 +81,11 @@ bool Application::shouldUpdateGoogle() {
 void Application::renderMlbInfo(Adafruit_GFX& display) {
 
     _lastMlbRunTime = time(NULL);
-    std::vector<MlbApi::TeamStanding> alStandings, alEastStandings;
-    getMlbInfo(alStandings, alEastStandings);
-    alStandings.reserve(10); // Typical division size
-    alEastStandings.reserve(10);
+    std::vector<MlbApi::TeamStanding> alEastStandings;
+    alEastStandings.reserve(5);
+    getMlbInfo(alEastStandings);
     int x = display.getCursorX();
     int y = display.getCursorY() - FONT_HEIGHT;
-    if (!alStandings.empty()) {
-        int leaderWins = alStandings[0].Wins;
-        int leaderLosses = alStandings[0].Losses;
-        for (auto& team : alStandings) {
-            team.GamesBack = ((leaderWins - team.Wins) + (team.Losses - leaderLosses)) / 2.0f;
-            std::ostringstream oss;
-            oss << std::left << std::setw(3) << team.Team << ": " << team.Wins << "-" << team.Losses;
-            oss << " GR: " << (162 - team.Wins - team.Losses);
-            display.printString(oss.str().c_str());
-            display.setCursor(x, display.getCursorY() + FONT_HEIGHT);
-        }
-    }
-    display.setCursor(x, display.getCursorY() + 40);
     bool isFirst = true;
     for (const auto& team : alEastStandings) {
         std::ostringstream oss;
@@ -107,7 +93,14 @@ void Application::renderMlbInfo(Adafruit_GFX& display) {
         if (!isFirst) {
             oss << " GB: " << std::fixed << std::setprecision(1) << team.GamesBack;
         }
+
         oss << " GR: " << (162 - team.Wins - team.Losses);
+
+        if (team.Team == "Blue Jays")
+        {
+            oss << " WC: " << team.WildCardGamesBack;
+        }
+
         display.printString(oss.str().c_str());
         display.setCursor(x, display.getCursorY() + FONT_HEIGHT);
         isFirst = false;
@@ -297,13 +290,10 @@ void Application::getMarketInfo(std::vector<MarketApi::EquityInfo>& equities)
     marketApi.getEquityInfo(symbolsToNames, _retriever, equities);
 }
 
-void Application::getMlbInfo(std::vector<MlbApi::TeamStanding>& alStandings,
-    std::vector<MlbApi::TeamStanding>& alEastStandings)
+void Application::getMlbInfo(std::vector<MlbApi::TeamStanding>& alEastStandings)
 {
-    /*
-    MlbApi api(_secrets.getSportsIoApiKey());
-    api.getStandings(_retriever, "AL", "East", alEastStandings, alStandings);
-    */
+    MlbApi api(_secrets.getMlbStandingsUrl());
+    api.getStandings(_retriever, alEastStandings);
 }
 
 void Application::getNhlInfo(std::map<std::string, std::vector<NhlApi::TeamStanding> >& leagueStandings)

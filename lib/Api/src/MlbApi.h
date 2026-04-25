@@ -11,19 +11,14 @@ public:
         int Wins;
         int Losses;
         float GamesBack;
+        float WildCardGamesBack;
     };
 
-    MlbApi(const std::string& apiKey = "") : _apiKey(apiKey) {}
+    MlbApi(const std::string& url = "") : _url(url) {}
 
     void getStandings(IDataRetriever& retriever,
-        const std::string& league,
-        const std::string& division,
-        std::vector<TeamStanding>& divisionStandings,
-        std::vector<TeamStanding>& alDivisionLeaders);
+        std::vector<TeamStanding>& divisionStandings);
 
-private:
-    // Returns the top team in each AL division (East, Central, West)
-    void getAlDivisionLeaders(IDataRetriever& retriever, ArduinoJson::JsonDocument& doc, std::vector<TeamStanding>& alDivisionLeaders);
-    
-    std::string _apiKey;
+private:    
+    std::string _url;
 };

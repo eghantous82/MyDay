@@ -15,6 +15,7 @@ public:
     std::string getGoogleTasksUrl();
     std::string getGoogleCalendarUrl();
     std::string getLoggerUrl();
+    std::string getMlbStandingsUrl();
 
 private:
     ArduinoJson::JsonDocument _doc;
