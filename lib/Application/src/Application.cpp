@@ -82,8 +82,9 @@ void Application::renderMlbInfo(Adafruit_GFX& display) {
 
     _lastMlbRunTime = time(NULL);
     std::vector<MlbApi::TeamStanding> alEastStandings;
+    std::vector<MlbApi::WildCardStanding> wildCardStandings;
     alEastStandings.reserve(5);
-    getMlbInfo(alEastStandings);
+    getMlbInfo(alEastStandings, wildCardStandings);
     int x = display.getCursorX();
     int y = display.getCursorY() - FONT_HEIGHT;
     bool isFirst = true;
@@ -94,20 +95,23 @@ void Application::renderMlbInfo(Adafruit_GFX& display) {
             oss << " GB: " << std::fixed << std::setprecision(1) << team.GamesBack;
         }
 
-        oss << " GR: " << (162 - team.Wins - team.Losses);
+        oss << " (" << (162 - team.Wins - team.Losses) << ")";
+        display.printString(oss.str().c_str());
+        display.setCursor(x, display.getCursorY() + FONT_HEIGHT);
+        isFirst = false;
+    }
 
-        if (team.Team == "Blue Jays")
-        {
-            oss << " WC: " << team.WildCardGamesBack;
-        }
+    for (const auto& team : wildCardStandings) {
+        std::ostringstream oss;
+        oss << std::left << std::setw(3) << team.Team << ": " << team.GamesPlayed << " (" << team.WildCardGamesBack << ")";
 
         display.printString(oss.str().c_str());
         display.setCursor(x, display.getCursorY() + FONT_HEIGHT);
         isFirst = false;
     }
 
+    // Display last updated time
     display.setCursor(x + _quadrantWidth - 80, y + _quadrantHeight - FONT_HEIGHT);
-    // Display last updated time    
     struct tm* timeinfo = localtime(&_lastMlbRunTime);
     char buffer[20];
     strftime(buffer, sizeof(buffer), "%H:%M", timeinfo);
@@ -290,10 +294,10 @@ void Application::getMarketInfo(std::vector<MarketApi::EquityInfo>& equities)
     marketApi.getEquityInfo(symbolsToNames, _retriever, equities);
 }
 
-void Application::getMlbInfo(std::vector<MlbApi::TeamStanding>& alEastStandings)
+void Application::getMlbInfo(std::vector<MlbApi::TeamStanding>& alEastStandings, std::vector<MlbApi::WildCardStanding>& wildCardStandings)
 {
     MlbApi api(_secrets.getMlbStandingsUrl());
-    api.getStandings(_retriever, alEastStandings);
+    api.getStandings(_retriever, alEastStandings, wildCardStandings);
 }
 
 void Application::getNhlInfo(std::map<std::string, std::vector<NhlApi::TeamStanding> >& leagueStandings)
