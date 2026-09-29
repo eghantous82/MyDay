@@ -35,7 +35,6 @@ void MarketApi::getEquityInfo(
         oss << urlEncode(it->first);
     }
     std::string url = "https://yahoo-finance15.p.rapidapi.com/api/v1/markets/stock/quotes?ticker=" + oss.str();
-    retriever.logToGoogle("Retrieving url: " + url);
     std::string json = retriever.getStockInfo(url, _apiKey);
     if(json.empty()) {
         equities.emplace_back(EquityInfo{"Error", 2.0, 2.0, 2.0});
