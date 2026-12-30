@@ -1,6 +1,7 @@
 #include "GoogleScriptApi.h"
 #include <string>
 #include <vector>
+#include <map>
 #include <iostream>
 #include <ArduinoJson.h>
 
@@ -106,6 +107,29 @@ void GoogleScriptApi::getCalendarEvents(IDataRetriever& dataRetriever, const std
         noEvents._summary = "No upcoming events found.";
         events.push_back(noEvents);
     }
+}
+
+std::map<std::string, std::string> GoogleScriptApi::getScriptLinks(IDataRetriever& dataRetriever)
+{
+    std::map<std::string, std::string> scriptLinks;
+    std::string response = dataRetriever.getGoogleTasks(_url);
+    if (response.empty()) {
+        return scriptLinks; // Return empty map if response is empty
+    }
+
+    JsonDocument doc;
+    DeserializationError error = deserializeJson(doc, response);
+    if (error) {
+        return scriptLinks; // Return empty map if JSON parsing fails
+    }
+
+    for (JsonObject obj : doc.as<JsonArray>()) {
+        const char* key = obj["key"];   // Extract the "key" field
+        const char* link = obj["link"]; // Extract the "link" field
+        scriptLinks[key] = link; // Add to the map
+    }
+
+    return scriptLinks;
 }
 
 bool compareByTimestamp(const GoogleScriptApi::Event &a, const GoogleScriptApi::Event &b) {

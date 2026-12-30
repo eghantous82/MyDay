@@ -24,6 +24,7 @@ struct DisplayArea
 const int DISPLAY_AREA_WIDTH = 800 / 2;  // 400
 const int DISPLAY_AREA_HEIGHT = 480 / 2; // 240
 const int MEMORY_STATS_HEIGHT = 20;
+const uint8_t FULL_REFRESH_AFTER_PARTIAL_UPDATES = 10;
 
 DisplayArea displayAreas[] = {
     // Area 1: Top left (0–399 x 0–239)
@@ -131,7 +132,8 @@ void loop()
 {
   _otaHelper.handle();
   static int loopCount = 0;
-  for (int i = 0; i < 5; i++)
+  static uint8_t partialRefreshCount = 0;
+  for (int i = 0; i < 4; i++)
   {
     // Set partial window for this quadrant
     display.setPartialWindow(
@@ -152,16 +154,11 @@ void loop()
       update = app.shouldUpdateMarket();
       break;
     case 2:
-      update = app.shouldUpdateMlb();
+      update = app.shouldUpdateNhl();
       break;
     case 3:
       update = app.shouldUpdateBlynk();
       break;
-    case 4:
-      if (loopCount % 60 == 0)
-      { // Update every 60 loops
-        update = true;
-      }
     }
 
     // Only refresh if something was drawn
@@ -181,16 +178,20 @@ void loop()
           app.renderMarketInfo(display);
           break;
         case 2:
-          app.renderMlbInfo(display);
+          app.renderNhlInfo(display);
           break;
         case 3:
           app.renderBlynkInfo(display);
           break;
-        case 4:
-          drawMemoryStats(display);
-          break;
         }
       } while (display.nextPage());
+
+      if (++partialRefreshCount >= FULL_REFRESH_AFTER_PARTIAL_UPDATES)
+      {
+        display.epd2.refresh(false);
+        display.epd2.powerOff();
+        partialRefreshCount = 0;
+      }
     }
   }
   delay(1000); // Optional: slow down loop

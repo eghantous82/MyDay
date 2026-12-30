@@ -1,6 +1,7 @@
 #pragma once
 #include <string>
 #include <vector>
+#include <map>
 #include "IDataRetriever.h"
 
 class GoogleScriptApi {
@@ -30,6 +31,8 @@ public:
     std::pair<std::vector<Task>, std::vector<StockInfo> > getTasksAndStocks(IDataRetriever& dataRetriever);
 
     void getCalendarEvents(IDataRetriever& dataRetriever, const std::string& url, std::vector<Event>& events);
+
+    std::map<std::string, std::string> getScriptLinks(IDataRetriever& dataRetriever);
 
 private:
 
