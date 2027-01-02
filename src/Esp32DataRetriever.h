@@ -1,5 +1,5 @@
 #pragma once
-#include "../lib/IDataRetriever.h"
+#include <IDataRetriever.h>
 #include <string>
 
 class Esp32DataRetriever : public IDataRetriever {
