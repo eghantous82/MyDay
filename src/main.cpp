@@ -3,8 +3,7 @@
 #include <Preferences.h>
 #include <time.h>
 #include "WifiHelper.h"
-#include "Application.h"
-#include "SecretTokens.h"
+#include "MyDayApplication.h"
 #include "Secrets.h"
 #include "Esp32DataRetriever.h"
 #include "OTAHelper.h"
@@ -46,10 +45,14 @@ DisplayArea displayAreas[] = {
 
 GxEPD2_BW<GxEPD2_750_T7, GxEPD2_750_T7::HEIGHT> display(GxEPD2_750_T7(/*CS=*/3, /*DC=*/5, /*RST=*/2, /*BUSY=*/4));
 
-Secrets secrets(SECRET_TOKENS);
-Esp32DataRetriever retriever(secrets.getLoggerUrl());
-Application app(retriever, secrets, DISPLAY_AREA_WIDTH, DISPLAY_AREA_HEIGHT);
+//Secrets secrets(SECRET_TOKENS);
+std::map<std::string, std::string> apiMappings;
+Secrets secrets;
+Esp32DataRetriever retriever("");
+MyDayApplication app(retriever, secrets, DISPLAY_AREA_WIDTH, DISPLAY_AREA_HEIGHT);
 OTAHelper _otaHelper;
+
+WiFiClient espClient;
 
 void drawMemoryStats(Adafruit_GFX &display)
 {
@@ -111,6 +114,10 @@ void setup()
 
   WifiHelper::begin();
   _otaHelper.setupOTA();
+  
+  GoogleScriptApi api(GOOGLE_SCRIPT_URL);
+  secrets.setApiMappings(api.getScriptLinks(retriever));
+  
   syncTime();
 
   display.init();
@@ -131,6 +138,7 @@ void setup()
 void loop()
 {
   _otaHelper.handle();
+
   static int loopCount = 0;
   static uint8_t partialRefreshCount = 0;
   for (int i = 0; i < 4; i++)
